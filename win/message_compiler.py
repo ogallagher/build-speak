@@ -8,7 +8,6 @@
 
 
 import difflib
-import distutils.dir_util
 import filecmp
 import os
 import re
@@ -16,6 +15,17 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+
+def _copy_tree_contents(src, dst):
+  os.makedirs(dst, exist_ok=True)
+  for entry in os.listdir(src):
+    src_path = os.path.join(src, entry)
+    dst_path = os.path.join(dst, entry)
+    if os.path.isdir(src_path):
+      shutil.copytree(src_path, dst_path, dirs_exist_ok=True)
+    else:
+      shutil.copy2(src_path, dst_path)
 
 def main():
   env_file, rest = sys.argv[1], sys.argv[2:]
@@ -41,7 +51,7 @@ def main():
   source = os.path.join(THIS_DIR, "..", "..",
       "third_party", "win_build_output",
       re.sub(r'^(?:[^/]+/)?gen/', 'mc/', header_dir))
-  distutils.dir_util.copy_tree(source, header_dir, preserve_times=False)
+  _copy_tree_contents(source, header_dir)
 
   # On non-Windows, that's all we can do.
   if sys.platform != 'win32':
